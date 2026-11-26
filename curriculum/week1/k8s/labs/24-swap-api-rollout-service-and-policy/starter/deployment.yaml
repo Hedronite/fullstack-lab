@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: swap-api
+spec:
+  replicas: 4
+  revisionHistoryLimit: 0
+  progressDeadlineSeconds: 3600
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 2
+      maxSurge: 0
+  selector:
+    matchLabels:
+      app: swap-api
+  template:
+    metadata:
+      labels:
+        app: swap-api
+    spec:
+      containers:
+        - name: api
+          image: registry.example.com/edge/swap-api:latest
+          ports:
+            - name: http
+              containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: http
+            failureThreshold: 3
