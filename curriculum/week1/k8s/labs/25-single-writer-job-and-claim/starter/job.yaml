@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: trainguard
+spec:
+  parallelism: 3
+  completions: 3
+  backoffLimit: 50
+  template:
+    metadata:
+      labels:
+        app: trainguard
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: trainer
+          image: registry.example.com/trainguard:latest
+          args: ["run", "/ckpt", "100"]
+          volumeMounts:
+            - name: ckpt
+              mountPath: /ckpt
+      volumes:
+        - name: ckpt
+          persistentVolumeClaim:
+            claimName: trainguard-ckpt

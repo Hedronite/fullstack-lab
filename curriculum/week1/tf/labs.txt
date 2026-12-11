@@ -20,3 +20,5 @@
 19-queue-retry-and-dead-letters  local:labs/19-queue-retry-and-dead-letters/starter  fix
 20-ledger-archive-moved-and-remote-state  local:labs/20-ledger-archive-moved-and-remote-state/starter  fix
 21-deploy-canary-alarm-and-removed  local:labs/21-deploy-canary-alarm-and-removed/starter  fix
+22-worker-pool-import-drift-and-workspace-state  local:labs/22-worker-pool-import-drift-and-workspace-state/starter  fix
+23-service-tokens-write-only-secrets  local:labs/23-service-tokens-write-only-secrets/starter  fix
