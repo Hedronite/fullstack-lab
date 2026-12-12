@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edgeserve
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  minReadySeconds: 0
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: edgeserve
+  template:
+    metadata:
+      labels:
+        app: edgeserve
+    spec:
+      volumes:
+        - name: models
+          emptyDir: {}
+      initContainers:
+        - name: verify-models
+          image: registry.example.com/edge/edgeserve:1.4.0
+          restartPolicy: Always
+          command: ["sh", "-c", "cp /bundle/models/* /srv/edge/models/ && cd /srv/edge/models && sha256sum -c SHA256SUMS"]
+          volumeMounts:
+            - name: models
+              mountPath: /srv/edge/models
+      containers:
+        - name: api
+          image: registry.example.com/edge/edgeserve:1.4.0
+          args: ["/srv/edge", "8080"]
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            - name: models
+              mountPath: /srv/edge/models
+          livenessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 2
