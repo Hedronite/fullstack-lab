@@ -1,0 +1,50 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: trainpub-nightly
+spec:
+  completions: 1
+  parallelism: 1
+  backoffLimit: 3
+  activeDeadlineSeconds: 3600
+  ttlSecondsAfterFinished: 86400
+  podFailurePolicy:
+    rules:
+      - action: FailJob
+        onExitCodes:
+          containerName: trainpub
+          operator: In
+          values:
+            - 65
+      - action: Ignore
+        onPodConditions:
+          - type: DisruptionTarget
+  template:
+    metadata:
+      labels:
+        app: trainpub
+    spec:
+      restartPolicy: Never
+      volumes:
+        - name: batches
+          persistentVolumeClaim:
+            claimName: rating-batches
+        - name: models
+          persistentVolumeClaim:
+            claimName: model-store
+      containers:
+        - name: trainpub
+          image: registry.example.com/ml/trainpub:0.3.0
+          args: ["run", "/data/batch.txt", "/data/ref.txt", "/srv/models"]
+          resources:
+            requests:
+              cpu: "2"
+              memory: 4Gi
+            limits:
+              memory: 4Gi
+          volumeMounts:
+            - name: batches
+              mountPath: /data
+              readOnly: true
+            - name: models
+              mountPath: /srv/models
