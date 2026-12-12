@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: trainpub-nightly
+spec:
+  completions: 1
+  parallelism: 1
+  template:
+    metadata:
+      labels:
+        app: trainpub
+    spec:
+      restartPolicy: OnFailure
+      volumes:
+        - name: batches
+          persistentVolumeClaim:
+            claimName: rating-batches
+        - name: models
+          persistentVolumeClaim:
+            claimName: model-store
+      containers:
+        - name: trainpub
+          image: registry.example.com/ml/trainpub:0.3.0
+          args: ["run", "/data/batch.txt", "/data/ref.txt", "/srv/models"]
+          volumeMounts:
+            - name: batches
+              mountPath: /data
+            - name: models
+              mountPath: /srv/models
