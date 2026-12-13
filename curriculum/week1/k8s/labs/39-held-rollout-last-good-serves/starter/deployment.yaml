@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: held
+  labels:
+    app: held
+spec:
+  replicas: 4
+  revisionHistoryLimit: 0
+  progressDeadlineSeconds: 86400
+  minReadySeconds: 10
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: held
+  template:
+    metadata:
+      labels:
+        app: held
+        version: v1
+    spec:
+      containers:
+        - name: held
+          image: registry.example.com/held:v2
+          ports:
+            - name: http
+              containerPort: 8080
