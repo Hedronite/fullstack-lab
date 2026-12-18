@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edgeserve
+  labels:
+    app: edgeserve
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: edgeserve
+  template:
+    metadata:
+      labels:
+        app: edgeserve
+    spec:
+      volumes:
+        - name: models
+          emptyDir: {}
+        - name: reload-policy
+          configMap:
+            name: edgeserve-reload-policy
+      containers:
+        - name: api
+          image: registry.example.com/edge/edgeserve:1.5.0
+          args: ["/srv/edge", "8080"]
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            - name: models
+              mountPath: /srv/edge/models
+              readOnly: true
+            - name: reload-policy
+              mountPath: /etc/edgeserve
+              readOnly: true
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 2
