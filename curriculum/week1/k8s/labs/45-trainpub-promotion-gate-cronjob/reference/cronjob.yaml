@@ -1,0 +1,44 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: trainpub-gate
+spec:
+  schedule: "0 2 * * *"
+  timeZone: "Etc/UTC"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 7200
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app: trainpub-gate
+        spec:
+          restartPolicy: Never
+          volumes:
+            - name: models
+              persistentVolumeClaim:
+                claimName: model-store
+            - name: eval
+              configMap:
+                name: trainpub-eval-set
+          containers:
+            - name: trainpub
+              image: registry.example.com/ml/trainpub:0.4.0
+              args: ["gate", "/etc/trainpub/eval.txt", "/srv/models"]
+              resources:
+                requests:
+                  cpu: 500m
+                  memory: 1Gi
+                limits:
+                  memory: 1Gi
+              volumeMounts:
+                - name: models
+                  mountPath: /srv/models
+                - name: eval
+                  mountPath: /etc/trainpub
+                  readOnly: true

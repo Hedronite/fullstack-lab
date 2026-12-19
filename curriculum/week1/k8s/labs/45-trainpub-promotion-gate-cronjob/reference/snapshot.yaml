@@ -1,0 +1,15 @@
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshotClass
+metadata:
+  name: model-store-snap
+driver: csi.example.com
+deletionPolicy: Retain
+---
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: model-store-before-gate
+spec:
+  volumeSnapshotClassName: model-store-snap
+  source:
+    persistentVolumeClaimName: model-store
